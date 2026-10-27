@@ -1,0 +1,27 @@
+# Python virtual environment
+.venv/
+venv/
+
+# Python generated files
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# VS Code local settings
+.vscode/
+
+# Generated datasets and experiment outputs
+data/*.csv
+results/*.csv
+results/*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
