@@ -132,6 +132,74 @@ class TestEvaluationMetrics(unittest.TestCase):
         with self.assertRaises(ValueError):
             calculate_metrics(self.results, 0)
 
+            
+    def test_critical_latency_metrics(self):
+        """Critical latency must exclude dropped critical events."""
+        metrics = calculate_metrics(self.results, 2)
+
+        self.assertEqual(
+            metrics["critical_median_latency_ms"],
+            30.0,
+        )
+        self.assertAlmostEqual(
+            metrics["critical_p95_latency_ms"],
+            39.0,
+        )
+
+    def test_normal_latency_metrics(self):
+        """Normal latency must exclude rejected normal events."""
+        metrics = calculate_metrics(self.results, 2)
+
+        self.assertEqual(
+            metrics["normal_median_latency_ms"],
+            60.0,
+        )
+        self.assertEqual(
+            metrics["normal_p95_latency_ms"],
+            60.0,
+        )
+
+    def test_empty_critical_latency(self):
+        """No processed critical events means no latency statistic."""
+        results = [
+            make_result(
+                1, "critical", "dropped", "queue_overflow"
+            ),
+            make_result(
+                2, "normal", latency_ms=20
+            ),
+        ]
+
+        metrics = calculate_metrics(results, 2)
+
+        self.assertIsNone(
+            metrics["critical_median_latency_ms"]
+        )
+        self.assertIsNone(
+            metrics["critical_p95_latency_ms"]
+        )
+
+    def test_empty_normal_latency(self):
+        """No processed normal events means no normal latency."""
+        results = [
+            make_result(
+                1, "normal", "dropped", "rate_limit"
+            ),
+            make_result(
+                2, "critical", latency_ms=20
+            ),
+        ]
+
+        metrics = calculate_metrics(results, 2)
+
+        self.assertIsNone(
+            metrics["normal_median_latency_ms"]
+        )
+        self.assertIsNone(
+            metrics["normal_p95_latency_ms"]
+        )
+
+
 
 if __name__ == "__main__":
     unittest.main()

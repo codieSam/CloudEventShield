@@ -68,6 +68,23 @@ def calculate_metrics(results, duration_seconds):
         for row in processed
     ]
 
+    
+    # Latency for successfully processed legitimate critical events.
+    critical_latencies = [
+        float(row["latency_ms"])
+        for row in critical
+        if row["status"] == "processed"
+    ]
+
+    # Latency for successfully processed legitimate normal events.
+    normal_latencies = [
+        float(row["latency_ms"])
+        for row in legitimate
+        if row["ground_truth"] == "normal"
+        and row["status"] == "processed"
+    ]
+
+
     return {
         "total_events": total,
         "processed_events": len(processed),
@@ -97,4 +114,20 @@ def calculate_metrics(results, duration_seconds):
         "throughput_events_per_second": (
             len(processed) / duration_seconds
         ),
+        
+        "critical_median_latency_ms": (
+            median(critical_latencies)
+            if critical_latencies else None
+        ),
+        "critical_p95_latency_ms": percentile(
+            critical_latencies, 95
+        ),
+        "normal_median_latency_ms": (
+            median(normal_latencies)
+            if normal_latencies else None
+        ),
+        "normal_p95_latency_ms": percentile(
+            normal_latencies, 95
+        ),
+
     }
