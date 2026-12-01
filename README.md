@@ -16,4 +16,4 @@ simulated flooding attacks in resource-constrained cloud environments.
 
 ## Status
 
-Project setup and initial development.
+Project completed.
